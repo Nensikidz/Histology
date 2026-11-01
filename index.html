@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гистология: тест по препаратам</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#667085;--line:#e3e6ec;--accent:#7c3aed;--ok:#16a34a;--okbg:#e8f7ee;--bad:#dc2626;--badbg:#fdecec}
+@media (prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1c1f28;--text:#eceef4;--muted:#9aa2b4;--line:#2d3240;--accent:#a78bfa;--ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1a1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:600}
+.btn.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.top{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.imgs{display:flex;gap:8px;margin-bottom:14px}
+.imgs img{flex:1;min-width:0;max-height:340px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:8px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;color:var(--text)}
+.nav{display:flex;justify-content:flex-end;margin-top:12px}
+.score{font-size:2.6rem;font-weight:700;margin:4px 0}
+.err{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.err img{width:64px;height:64px;object-fit:cover;border-radius:6px}
+.err b{color:var(--ok)}.err s{color:var(--bad)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:10px}
+#zoom img{max-width:100%;max-height:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>🔬 Гистология: тест по препаратам</h1>
+
+ <div id="start" class="card">
+  <p>По фото препарата выбери правильное название. Вопросы и варианты ответов каждый раз идут в случайном порядке.</p>
+  <p class="muted">Препаратов: <span id="total"></span>. Нажми на фото, чтобы увеличить.</p>
+  <button class="btn" id="go">Начать тест</button>
+ </div>
+
+ <div id="quiz" class="hidden">
+  <div class="top"><span id="num"></span><span id="sc"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="card">
+   <div class="imgs" id="imgs"></div>
+   <div id="opts"></div>
+   <div class="nav"><button class="btn hidden" id="next">Дальше</button></div>
+  </div>
+ </div>
+
+ <div id="result" class="hidden">
+  <div class="card">
+   <div class="muted">Твой результат</div>
+   <div class="score" id="final"></div>
+   <p id="verdict" class="muted"></p>
+   <button class="btn" id="again">Пройти заново</button>
+  </div>
+  <div class="card" id="errbox">
+   <b>Разбор ошибок</b>
+   <div id="errs"></div>
+  </div>
+ </div>
+</div>
+<div id="zoom"><img alt=""></div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": 1,
+  "name": "Красный костный мозг",
+  "images": [
+   "images/01-1.jpg",
+   "images/01-2.jpg"
+  ],
+  "wrong": [
+   "Лимфатический узел",
+   "Селезёнка",
+   "Вилочковая железа (тимус)"
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Вилочковая железа (тимус)",
+  "images": [
+   "images/02-1.jpg",
+   "images/02-2.jpg"
+  ],
+  "wrong": [
+   "Лимфатический узел",
+   "Селезёнка",
+   "Нёбная миндалина"
+  ]
+ },
+ {
+  "id": 3,
+  "name": "Лимфатический узел",
+  "images": [
+   "images/03-1.jpg",
+   "images/03-2.jpg"
+  ],
+  "wrong": [
+   "Селезёнка",
+   "Нёбная миндалина",
+   "Вилочковая железа (тимус)"
+  ]
+ },
+ {
+  "id": 4,
+  "name": "Селезёнка",
+  "images": [
+   "images/04-1.jpg",
+   "images/04-2.jpg"
+  ],
+  "wrong": [
+   "Лимфатический узел",
+   "Вилочковая железа (тимус)",
+   "Красный костный мозг"
+  ]
+ },
+ {
+  "id": 5,
+  "name": "Гипофиз",
+  "images": [
+   "images/05-1.jpg",
+   "images/05-2.jpg"
+  ],
+  "wrong": [
+   "Надпочечник",
+   "Щитовидная железа",
+   "Паращитовидная железа"
+  ]
+ },
+ {
+  "id": 6,
+  "name": "Щитовидная железа",
+  "images": [
+   "images/06-1.jpg",
+   "images/06-2.jpg"
+  ],
+  "wrong": [
+   "Паращитовидная железа",
+   "Гипофиз",
+   "Надпочечник"
+  ]
+ },
+ {
+  "id": 7,
+  "name": "Паращитовидная железа",
+  "images": [
+   "images/07-1.jpg",
+   "images/07-2.jpg"
+  ],
+  "wrong": [
+   "Щитовидная железа",
+   "Надпочечник",
+   "Гипофиз"
+  ]
+ },
+ {
+  "id": 8,
+  "name": "Надпочечник",
+  "images": [
+   "images/08-1.jpg",
+   "images/08-2.jpg"
+  ],
+  "wrong": [
+   "Гипофиз",
+   "Паращитовидная железа",
+   "Печень"
+  ]
+ },
+ {
+  "id": 9,
+  "name": "Нитевидные сосочки языка",
+  "images": [
+   "images/09-1.jpg"
+  ],
+  "wrong": [
+   "Листовидные сосочки языка",
+   "Поперечный разрез пищевода",
+   "Нёбная миндалина"
+  ]
+ },
+ {
+  "id": 10,
+  "name": "Листовидные сосочки языка",
+  "images": [
+   "images/10-1.jpg",
+   "images/10-2.jpg"
+  ],
+  "wrong": [
+   "Нитевидные сосочки языка",
+   "Поперечный разрез пищевода",
+   "Нёбная миндалина"
+  ]
+ },
+ {
+  "id": 11,
+  "name": "Нёбная миндалина",
+  "images": [
+   "images/11-1.jpg",
+   "images/11-2.jpg"
+  ],
+  "wrong": [
+   "Лимфатический узел",
+   "Вилочковая железа (тимус)",
+   "Селезёнка"
+  ]
+ },
+ {
+  "id": 12,
+  "name": "Околоушная слюнная железа",
+  "images": [
+   "images/12-1.jpg",
+   "images/12-2.jpg"
+  ],
+  "wrong": [
+   "Подчелюстная слюнная железа",
+   "Поджелудочная железа",
+   "Гипофиз"
+  ]
+ },
+ {
+  "id": 13,
+  "name": "Подчелюстная слюнная железа",
+  "images": [
+   "images/13-1.jpg",
+   "images/13-2.jpg"
+  ],
+  "wrong": [
+   "Околоушная слюнная железа",
+   "Поджелудочная железа",
+   "Печень"
+  ]
+ },
+ {
+  "id": 14,
+  "name": "Декальцинированный зуб",
+  "images": [
+   "images/14-1.jpg",
+   "images/14-2.jpg"
+  ],
+  "wrong": [
+   "Листовидные сосочки языка",
+   "Нитевидные сосочки языка",
+   "Околоушная слюнная железа"
+  ]
+ },
+ {
+  "id": 15,
+  "name": "Поперечный разрез пищевода",
+  "images": [
+   "images/15-1.jpg",
+   "images/15-2.jpg"
+  ],
+  "wrong": [
+   "Переход пищевода в желудок",
+   "Дно желудка",
+   "Толстая кишка"
+  ]
+ },
+ {
+  "id": 16,
+  "name": "Переход пищевода в желудок",
+  "images": [
+   "images/16-1.jpg"
+  ],
+  "wrong": [
+   "Поперечный разрез пищевода",
+   "Дно желудка",
+   "Пилорический отдел желудка"
+  ]
+ },
+ {
+  "id": 17,
+  "name": "Дно желудка",
+  "images": [
+   "images/17-1.jpg",
+   "images/17-2.jpg"
+  ],
+  "wrong": [
+   "Пилорический отдел желудка",
+   "Переход пищевода в желудок",
+   "Двенадцатиперстная кишка"
+  ]
+ },
+ {
+  "id": 18,
+  "name": "Пилорический отдел желудка",
+  "images": [
+   "images/18-1.jpg",
+   "images/18-2.jpg"
+  ],
+  "wrong": [
+   "Дно желудка",
+   "Двенадцатиперстная кишка",
+   "Переход пищевода в желудок"
+  ]
+ },
+ {
+  "id": 19,
+  "name": "Двенадцатиперстная кишка",
+  "images": [
+   "images/19-1.jpg",
+   "images/19-2.jpg"
+  ],
+  "wrong": [
+   "Тощая кишка",
+   "Пилорический отдел желудка",
+   "Толстая кишка"
+  ]
+ },
+ {
+  "id": 20,
+  "name": "Тощая кишка",
+  "images": [
+   "images/20-1.jpg",
+   "images/20-2.jpg",
+   "images/20-3.jpg"
+  ],
+  "wrong": [
+   "Двенадцатиперстная кишка",
+   "Толстая кишка",
+   "Пилорический отдел желудка"
+  ]
+ },
+ {
+  "id": 21,
+  "name": "Толстая кишка",
+  "images": [
+   "images/21-1.jpg",
+   "images/21-2.jpg"
+  ],
+  "wrong": [
+   "Тощая кишка",
+   "Двенадцатиперстная кишка",
+   "Дно желудка"
+  ]
+ },
+ {
+  "id": 22,
+  "name": "Печень",
+  "images": [
+   "images/22-1.jpg",
+   "images/22-2.jpg",
+   "images/22-3.jpg"
+  ],
+  "wrong": [
+   "Поджелудочная железа",
+   "Околоушная слюнная железа",
+   "Селезёнка"
+  ]
+ },
+ {
+  "id": 23,
+  "name": "Поджелудочная железа",
+  "images": [
+   "images/23-1.jpg",
+   "images/23-2.jpg"
+  ],
+  "wrong": [
+   "Околоушная слюнная железа",
+   "Подчелюстная слюнная железа",
+   "Печень"
+  ]
+ }
+];
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+let order, idx, score, mistakes, answered;
+$("total").textContent = QUESTIONS.length;
+
+function start(){
+  order = shuffle(QUESTIONS); idx = 0; score = 0; mistakes = [];
+  $("start").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  show();
+}
+
+function show(){
+  answered = false;
+  const q = order[idx];
+  $("num").textContent = "Вопрос " + (idx+1) + " из " + order.length;
+  $("sc").textContent = "Верно: " + score;
+  $("prog").style.width = (idx / order.length * 100) + "%";
+  $("imgs").innerHTML = "";
+  q.images.forEach(src => { const im = document.createElement("img"); im.src = src; im.alt = "Препарат"; im.onclick = () => zoom(src); $("imgs").appendChild(im); });
+  $("opts").innerHTML = "";
+  shuffle([q.name, ...q.wrong]).forEach(text => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = text;
+    b.onclick = () => pick(b, text);
+    $("opts").appendChild(b);
+  });
+  $("next").classList.add("hidden");
+  $("next").textContent = idx === order.length-1 ? "Показать результат" : "Дальше";
+}
+
+function pick(btn, text){
+  if (answered) return; answered = true;
+  const q = order[idx];
+  [...$("opts").children].forEach(b => { b.disabled = true; if (b.textContent === q.name) b.classList.add("ok"); });
+  if (text === q.name) score++; else { btn.classList.add("bad"); mistakes.push({q, chosen:text}); }
+  $("sc").textContent = "Верно: " + score;
+  $("next").classList.remove("hidden");
+}
+
+function finish(){
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  const n = order.length, p = Math.round(score/n*100);
+  $("final").textContent = score + " / " + n + " (" + p + "%)";
+  $("verdict").textContent = p===100 ? "Отлично, все препараты узнаны!" : p>=80 ? "Хороший результат, осталось подтянуть пару препаратов." : p>=50 ? "Неплохо, но стоит ещё раз посмотреть препараты." : "Нужно повторить материал и пройти тест снова.";
+  $("errbox").classList.toggle("hidden", mistakes.length===0);
+  $("errs").innerHTML = "";
+  mistakes.forEach(m => {
+    const d = document.createElement("div"); d.className = "err";
+    d.innerHTML = '<img src="'+m.q.images[0]+'" alt=""><div>Правильно: <b></b><br><span class="muted">Твой ответ: <s></s></span></div>';
+    d.querySelector("b").textContent = m.q.name; d.querySelector("s").textContent = m.chosen;
+    $("errs").appendChild(d);
+  });
+  window.scrollTo(0,0);
+}
+
+function zoom(src){ $("zoom").querySelector("img").src = src; $("zoom").style.display = "flex"; }
+$("zoom").onclick = () => $("zoom").style.display = "none";
+$("go").onclick = start; $("again").onclick = start;
+$("next").onclick = () => { idx++; idx < order.length ? show() : finish(); };
+</script>
+</body>
+</html>
