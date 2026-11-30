@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: нуклеиновые кислоты</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2b2a;--mute:#66726f;--line:#d9dfdb;--acc:#1f7a6d;--accT:#fff;--ok:#dff3e4;--okL:#2e8b4f;--bad:#fbe1de;--badL:#c0392b;--sel:#e1efec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131a19;--card:#1c2625;--ink:#e8efed;--mute:#97a6a3;--line:#33403e;--acc:#4fb8a8;--accT:#0c1514;--ok:#1d3a28;--okL:#5cc283;--bad:#40201d;--badL:#ee7b6d;--sel:#24403c}}
+:root[data-theme="dark"]{--bg:#131a19;--card:#1c2625;--ink:#e8efed;--mute:#97a6a3;--line:#33403e;--acc:#4fb8a8;--accT:#0c1514;--ok:#1d3a28;--okL:#5cc283;--bad:#40201d;--badL:#ee7b6d;--sel:#24403c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:space-between;font:14px system-ui,sans-serif;color:var(--mute);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+h1{font-size:22px;margin:8px 0 12px}h2{font-size:20px;line-height:1.35;margin:0 0 6px}
+.hint{font:14px system-ui,sans-serif;color:var(--mute);margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;margin:0 0 10px;cursor:pointer}
+.opt.sel{background:var(--sel);border-color:var(--acc)}
+.opt.ok{background:var(--ok);border-color:var(--okL)}
+.opt.bad{background:var(--bad);border-color:var(--badL)}
+.opt.miss{border-color:var(--okL);border-style:dashed}
+.opt:disabled{cursor:default;opacity:1;color:inherit}
+.btn{display:block;width:100%;font:600 17px system-ui,sans-serif;background:var(--acc);color:var(--accT);border:0;border-radius:10px;padding:15px;margin-top:6px;cursor:pointer}
+.btn:disabled{opacity:.4}.btn.alt{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.res{font:600 15px system-ui,sans-serif;margin:4px 0 8px}
+.score{font-size:54px;font-weight:700;margin:6px 0 0}
+ul{padding-left:20px}li{margin-bottom:6px}
+</style></head><body><main id="app"></main>
+<script>
+var DATA=[{"q":"Модель двойной спирали ДНК предложил:","o":["Ф. Сэнгер","Ф. Крик","Э. Чаргафф","Дж. Уотсон"],"a":[1,3],"n":127},{"q":"Мономерами нуклеиновых кислот являются:","o":["аминокислоты","моносахариды","нуклеотиды","пептиды"],"a":[2],"n":128},{"q":"В состав ДНК входят:","o":["дТДФ","дГМФ","дУМФ","дЦМФ"],"a":[1,3],"n":129},{"q":"В состав РНК входят:","o":["дУМФ","ТМФ","ЦМФ","УМФ"],"a":[2,3],"n":130},{"q":"Первичная структура ДНК и РНК образована связями:","o":["гликозидными","фосфодиэфирными","пептидными","гидрофобными"],"a":[1],"n":131},{"q":"Признаки В-формы вторичной структуры ДНК:","o":["правозакрученная двойная спираль","левозакрученная двойная спираль","виток спирали образован 12 парами нуклеотидов","шаг спирали равен 3,4 нм"],"a":[0,3],"n":132},{"q":"Виды РНК, присутствующие в клетках:","o":["транспортная","микросомальная","нуклеотидная","матричная"],"a":[0,3],"n":133},{"q":"Перенос генетической информации от ДНК к месту синтеза белка осуществляет:","o":["мРНК","тРНК","рРНК","митохондриальная ДНК"],"a":[0],"n":134},{"q":"Структура «клеверный лист» характерна для:","o":["третичной структуры ДНК","40 S субъединицы рибосомы","тРНК","мРНК"],"a":[2],"n":135},{"q":"Акцепторный участок на 3΄-конце тРНК имеет последовательность нуклеотидов:","o":["ГГА","ЦАА","УАА","ЦЦА"],"a":[3],"n":136},{"q":"Денатурация ДНК сопровождается:","o":["гиперхромным эффектом","разрушением первичной структуры","увеличением вязкости раствора ДНК","расхождением комплементарных цепей"],"a":[0,3],"n":137},{"q":"Тимин присутствует в:","o":["рРНК","мРНК","тРНК","гяРНК"],"a":[2],"n":138},{"q":"В состав хроматина входят:","o":["гистоны","цитохромы","ДНК","плазмиды"],"a":[0,2],"n":139},{"q":"Для тРНК характерно:","o":["отсутствие минорных азотистых оснований","наличие в структуре минорных азотистых оснований","составляет 80-85% от всей клеточной РНК","составляет 16% от всей клеточной РНК"],"a":[1,3],"n":140},{"q":"Упаковка ДНК в ядре связана с образованием:","o":["микросом","нуклеосом","хроматинового волокна","рибосом"],"a":[1,2],"n":141},{"q":"В состав рибосом эукариот входит рРНК:","o":["40 S","30 S","60 S","70 S"],"a":[0,2],"n":142},{"q":"В биосинтезе ДНК у эукариот участвуют ферменты:","o":["топоизомераза","ДНК-полимераза альфа","транслоказа","полинуклеотидфосфорилаза"],"a":[0,1],"n":143},{"q":"Субстратами для синтеза ДНК у эукариот являются:","o":["нуклеотиддифосфаты","нуклеотидтрифосфаты","дезоксирибонуклеозидтрифосфаты","фрагменты Оказаки"],"a":[2],"n":144},{"q":"Правилам Чаргаффа соответствует:","o":["А+Г = Ц+Т","А+Ц = Г+Т","А+Т = Г+Ц","А=Ц и Г=Т"],"a":[0,1],"n":145},{"q":"Ферменты, участвующие в биосинтезе ДНК у эукариот:","o":["ДНК-лигаза","ДНКаза","ДНК-полимераза γ","хеликаза"],"a":[0,3],"n":146},{"q":"В состав рибонуклеопротеинов входят:","o":["ДНК","хроматин","РНК","белки"],"a":[2,3],"n":147},{"q":"Представителями нуклеопротеинов являются:","o":["рибосомы","микросомы","липосомы","хромосомы"],"a":[0,3],"n":148},{"q":"При полном гидролизе дезоксирибонуклеопротеинов образуются:","o":["нуклеозиды","пуриновые основания","рибозу","аминокислоты"],"a":[1,3],"n":149},{"q":"При полном гидролизе РНК распадается на:","o":["аминокислоты","рибозу","пирролы","пиримидины"],"a":[3,1],"n":150},{"q":"Затравочный олигорибонуклеотид при синтезе ДНК назы-вается:","o":["фрагмент Оказаки","протомер","промотор","праймер"],"a":[3],"n":151},{"q":"Посттранскрипционный процессинг гяРНК (пре-мРНК) включает:","o":["полиаденилирование","репликацию","репарацию","«кэпирование»"],"a":[0,3],"n":152},{"q":"Сплайсинг – это:","o":["получение идентичных копий молекулы РНК","вырезание экзонов и сшивание интронов","полиаденилирование 3΄-конца молекулы мРНК","вырезание интронов и сшивание экзонов"],"a":[3],"n":153},{"q":"Активация аминокислот при синтезе белка – это их присоединение к:","o":["тРНК","мРНК","малой субъединице рибосомы","большой субъединице рибосомы"],"a":[0],"n":154},{"q":"Мочевая кислота конечный продукт катаболизма:","o":["пиримидиновых оснований","циклических аминокислот","пуриновых оснований","гема"],"a":[2],"n":155},{"q":"Содержание мочевой кислоты в сыворотке крови в норме:","o":["5,0 – 20,5 мкмоль/л","56,8 – 113,6 мкмоль/л","2,5 – 8,33 ммоль/л","0,19 – 0,40 ммоль/л"],"a":[3],"n":156},{"q":"Нормальное содержание мочевой кислоты в моче:","o":["1,6 – 6,4 ммоль/л","44 – 64 г/л","1,6 – 6,4 ммоль/сут","333 – 583 ммоль/сут"],"a":[2],"n":157},{"q":"Определение мочевой кислоты в сыворотке крови исполь-зуют для диагностики:","o":["заболеваний почек","подагры","гепатита","фенилкетонурии"],"a":[0,1],"n":158},{"q":"Гиперурикемия наблюдается при:","o":["нефрите","подагре","паренхиматозной желтухе","ожирении"],"a":[0,1],"n":159},{"q":"Гипоурикурия наблюдается при:","o":["подагре","почечной недостаточности","В1-авитаминозе","гипокортицизме"],"a":[0,1],"n":160},{"q":"Активацию аминокислот при синтезе белка осуществляет:","o":["ацил-КоА синтетаза","ацетил-КоА-ацетилтрансфераза","моноаминоксидаза","аминоацил-тРНК-синтетаза"],"a":[3],"n":161},{"q":"При фенилкетонурии нарушается превращение:","o":["фенилаланина в тирозин","тирозина в фенилаланин","фенилаланина в триптофан","триптофана в фенилаланин"],"a":[0],"n":584},{"q":"Пуриновые азотистые основания:","o":["тимин","гуанин","цитозин","аденин"],"a":[1,3],"n":593},{"q":"Промежуточные продукты при синтезе гуаниловой кислоты:","o":["ИМФ","гипоксантин","ксантиловая кислота","аргининосукцинат"],"a":[0,2],"n":602},{"q":"Промежуточные продукты при синтезе адениловой кислоты:","o":["гипоксантин","инозиновая кислота","аргининосукцинат","фосфорибозиламин"],"a":[1,3],"n":605},{"q":"Промежуточные продукты при синтезе УМФ:","o":["аргининосукцинат","аденилосукцинат","карбамоиласпартат","оротовая кислота"],"a":[2,3],"n":627}];
+var app=document.getElementById('app'),Q,i,score,wrong,sel,done;
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function start(list){Q=shuffle(list);i=0;score=0;wrong=[];show()}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function show(){
+ if(i>=Q.length)return finish();
+ var q=Q[i];sel=[];done=false;
+ var h='<div class="top"><span>Вопрос '+(i+1)+' из '+Q.length+'</span><span>Верно: '+score+'</span></div><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div>';
+ h+='<h2>'+esc(q.q)+'</h2><p class="hint">'+(q.a.length>1?'Выберите два ответа':'Выберите один ответ')+'</p>';
+ q.o.forEach(function(t,k){h+='<button class="opt" data-k="'+k+'">'+esc(t)+'</button>'});
+ h+='<div id="res"></div><button class="btn" id="go" disabled>Проверить</button>';
+ app.innerHTML=h;window.scrollTo(0,0);
+ app.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){if(done)return;var k=+b.dataset.k,p=sel.indexOf(k);
+  if(p>-1)sel.splice(p,1);else{if(q.a.length===1)sel=[];sel.push(k)}
+  app.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',sel.indexOf(+x.dataset.k)>-1)});
+  document.getElementById('go').disabled=sel.length===0}});
+ document.getElementById('go').onclick=function(){if(!done)check();else{i++;show()}}
+}
+function check(){
+ var q=Q[i];done=true;
+ var ok=sel.length===q.a.length&&sel.every(function(k){return q.a.indexOf(k)>-1});
+ app.querySelectorAll('.opt').forEach(function(b){var k=+b.dataset.k;b.disabled=true;b.classList.remove('sel');
+  var c=q.a.indexOf(k)>-1,s=sel.indexOf(k)>-1;
+  if(c&&s)b.classList.add('ok');else if(s)b.classList.add('bad');else if(c)b.classList.add('miss')});
+ if(ok)score++;else wrong.push(q);
+ var r=document.getElementById('res');r.className='res';r.style.color=ok?'var(--okL)':'var(--badL)';
+ r.textContent=ok?'Верно':'Неверно. Правильный ответ отмечен зелёным';
+ var g=document.getElementById('go');g.textContent=i+1>=Q.length?'Показать результат':'Дальше'
+}
+function finish(){
+ var h='<div class="bar"><i style="width:100%"></i></div><h1>Результат</h1><div class="score">'+score+' из '+Q.length+'</div><p class="hint">'+Math.round(score/Q.length*100)+'% правильных ответов</p>';
+ if(wrong.length){h+='<p class="res">Ошибки:</p><ul>';wrong.forEach(function(q){h+='<li>'+esc(q.q)+'<br><b>'+q.a.map(function(k){return esc(q.o[k])}).join('; ')+'</b></li>'});h+='</ul><button class="btn" id="re">Повторить ошибки</button>'}
+ h+='<button class="btn alt" id="all">Пройти заново</button>';
+ app.innerHTML=h;window.scrollTo(0,0);
+ var r=document.getElementById('re');if(r)r.onclick=function(){start(wrong)};
+ document.getElementById('all').onclick=function(){start(DATA)}
+}
+start(DATA);
+</script></body></html>
